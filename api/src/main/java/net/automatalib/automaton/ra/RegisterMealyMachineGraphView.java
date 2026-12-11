@@ -55,8 +55,9 @@ public class RegisterMealyMachineGraphView<S, I, T extends GuardedOutputTransiti
                 super.getEdgeProperties(src, edge, tgt, properties);
 
                 properties.put(EdgeAttrs.LABEL,
-                               input + ", " + transition.getGuard() + ", " + output + ", " +
-                               transition.getAssignment());
+                               input + ", " + transition.getGuard() + ", " +
+                               transition.getAssignment().getAssignment().toString(":=") + " / " + output + ", " +
+                               transition.getAssignment().getOutputAssignment().toString(":="));
 
                 return true;
             }
