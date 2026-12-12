@@ -42,11 +42,12 @@ public class SPASerializationTest {
         var internalAlphabet = Alphabets.closedCharStringRange('a', 'c');
         var spa = buildSPA(internalAlphabet, callAlphabet, "R");
         var alphabet = spa.getInputAlphabet();
-        var instance = SPASerializationProvider.getInstance();
+        var writer = SPASerializationFactory.<String>getWriter();
+        var reader = SPASerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SPAs.testEquivalence(readModel.model, spa, alphabet));
@@ -59,11 +60,12 @@ public class SPASerializationTest {
         var internalAlphabet = Alphabets.characters('a', 'c');
         var spa = buildSPA(internalAlphabet, callAlphabet, 'R');
         var alphabet = spa.getInputAlphabet();
-        var instance = SPASerializationProvider.getInstance(str -> str.charAt(0));
+        var writer = SPASerializationFactory.<Character>getWriter();
+        var reader = SPASerializationFactory.getReader(str -> str.charAt(0));
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SPAs.testEquivalence(readModel.model, spa, alphabet));
@@ -76,15 +78,16 @@ public class SPASerializationTest {
         var internalAlphabet = Alphabets.closedCharStringRange('a', 'c');
         var spa = buildSPA(internalAlphabet, callAlphabet, "R");
         var alphabet = spa.getInputAlphabet();
-        var instance = SPASerializationProvider.getInstance();
+        var writer = SPASerializationFactory.<String>getWriter();
+        var reader = SPASerializationFactory.getReader();
 
         var restrictedAlphabet = new DefaultProceduralInputAlphabet<>(Alphabets.closedCharStringRange('a', 'b'),
                                                                       Alphabets.singleton("F"),
                                                                       "R");
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spa, restrictedAlphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spa, restrictedAlphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertNotEquals(readModel.alphabet, alphabet);
             Assert.assertEquals(readModel.alphabet, restrictedAlphabet);

@@ -39,11 +39,12 @@ public class OneSEVPASerializationTest {
         var alphabet = new DefaultVPAlphabet<>(internalAlphabet, callAlphabet, returnAlphabet);
 
         var vpa = RandomAutomata.randomOneSEVPA(new Random(42), 15, alphabet, 0.5, 0.5, false);
-        var instance = OneSEVPASerializationProvider.getInstance();
+        var writer = OneSEVPASerializationFactory.<String>getWriter();
+        var reader = OneSEVPASerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, vpa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, vpa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(OneSEVPAs.testEquivalence(readModel.model, vpa, alphabet));
@@ -59,11 +60,12 @@ public class OneSEVPASerializationTest {
 
         var vpa = RandomAutomata.randomOneSEVPA(new Random(42), 15, alphabet, 0.5, 0.5, false);
         var parser = new CountingIntegerParser();
-        var instance = OneSEVPASerializationProvider.getInstance(parser);
+        var writer = OneSEVPASerializationFactory.<Integer>getWriter();
+        var reader = OneSEVPASerializationFactory.getReader(parser);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, vpa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, vpa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(OneSEVPAs.testEquivalence(readModel.model, vpa, alphabet));
@@ -74,19 +76,19 @@ public class OneSEVPASerializationTest {
 
     @Test
     public void testNondeterministicModelInternal() throws IOException {
-        var instance = OneSEVPASerializationProvider.getInstance();
+        var reader = OneSEVPASerializationFactory.getReader();
 
-        try (InputStream is = OneSEVPASerializationProvider.class.getResourceAsStream("/nondet_onesevpa_internal.json")) {
-            Assert.assertThrows(IllegalArgumentException.class, () -> instance.readModel(is));
+        try (InputStream is = OneSEVPASerializationFactory.class.getResourceAsStream("/nondet_onesevpa_internal.json")) {
+            Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
 
     @Test
     public void testNondeterministicModelReturn() throws IOException {
-        var instance = OneSEVPASerializationProvider.getInstance();
+        var reader = OneSEVPASerializationFactory.getReader();
 
-        try (InputStream is = OneSEVPASerializationProvider.class.getResourceAsStream("/nondet_onesevpa_return.json")) {
-            Assert.assertThrows(IllegalArgumentException.class, () -> instance.readModel(is));
+        try (InputStream is = OneSEVPASerializationFactory.class.getResourceAsStream("/nondet_onesevpa_return.json")) {
+            Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
 
@@ -98,14 +100,15 @@ public class OneSEVPASerializationTest {
         var alphabet = new DefaultVPAlphabet<>(internalAlphabet, callAlphabet, returnAlphabet);
 
         var vpa = RandomAutomata.randomOneSEVPA(new Random(42), 15, alphabet, 0.5, 0.5, false);
-        var instance = OneSEVPASerializationProvider.getInstance();
+        var writer = OneSEVPASerializationFactory.<String>getWriter();
+        var reader = OneSEVPASerializationFactory.getReader();
         var restrictedAlphabet = new DefaultVPAlphabet<>(Alphabets.closedCharStringRange('b', 'c'),
                                                          Alphabets.closedCharStringRange('A', 'B'),
                                                          Alphabets.fromArray("X", "Z"));
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, vpa, restrictedAlphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, vpa, restrictedAlphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertNotEquals(readModel.alphabet, alphabet);
             Assert.assertEquals(readModel.alphabet, restrictedAlphabet);

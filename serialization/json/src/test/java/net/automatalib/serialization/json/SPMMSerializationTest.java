@@ -43,11 +43,12 @@ public class SPMMSerializationTest {
         var outputAlphabet = Alphabets.closedCharStringRange('x', 'z');
         var spmm = buildSPMM(internalAlphabet, callAlphabet, "R", outputAlphabet, "+", "-");
         var alphabet = spmm.getInputAlphabet();
-        var instance = SPMMSerializationProvider.getInstance();
+        var writer = SPMMSerializationFactory.<String, String>getWriter();
+        var reader = SPMMSerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spmm, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spmm, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SPMMs.testEquivalence(readModel.model, spmm, alphabet));
@@ -61,11 +62,12 @@ public class SPMMSerializationTest {
         var outputAlphabet = Alphabets.characters('x', 'z');
         var spmm = buildSPMM(internalAlphabet, callAlphabet, 'R', outputAlphabet, '+', '-');
         var alphabet = spmm.getInputAlphabet();
-        var instance = SPMMSerializationProvider.getInstance(str -> str.charAt(0), str -> str.charAt(0));
+        var writer = SPMMSerializationFactory.<Character, Character>getWriter();
+        var reader = SPMMSerializationFactory.getReader(str -> str.charAt(0), str -> str.charAt(0));
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spmm, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spmm, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SPMMs.testEquivalence(readModel.model, spmm, alphabet));
@@ -79,15 +81,16 @@ public class SPMMSerializationTest {
         var outputAlphabet = Alphabets.closedCharStringRange('x', 'z');
         var spmm = buildSPMM(internalAlphabet, callAlphabet, "R", outputAlphabet, "+", "-");
         var alphabet = spmm.getInputAlphabet();
-        var instance = SPMMSerializationProvider.getInstance();
+        var writer = SPMMSerializationFactory.<String, String>getWriter();
+        var reader = SPMMSerializationFactory.getReader();
 
         var restrictedAlphabet = new DefaultProceduralInputAlphabet<>(Alphabets.closedCharStringRange('a', 'b'),
                                                                       Alphabets.singleton("F"),
                                                                       "R");
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, spmm, restrictedAlphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, spmm, restrictedAlphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertNotEquals(readModel.alphabet, alphabet);
             Assert.assertEquals(readModel.alphabet, restrictedAlphabet);

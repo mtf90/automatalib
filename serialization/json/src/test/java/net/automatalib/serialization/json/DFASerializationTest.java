@@ -34,11 +34,12 @@ public class DFASerializationTest {
     public void testStringSerialization() throws IOException, FormatException {
         var alphabet = Alphabets.closedCharStringRange('a', 'k');
         var dfa = RandomAutomata.randomDFA(new Random(42), 15, alphabet);
-        var instance = DFASerializationProvider.getInstance();
+        var writer = DFASerializationFactory.<String>getWriter();
+        var reader = DFASerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, dfa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, dfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(Automata.testEquivalence(readModel.model, dfa, alphabet));
@@ -50,11 +51,12 @@ public class DFASerializationTest {
         var alphabet = Alphabets.integers(0, 10);
         var dfa = RandomAutomata.randomDFA(new Random(42), 15, alphabet);
         var parser = new CountingIntegerParser();
-        var instance = DFASerializationProvider.getInstance(parser);
+        var writer = DFASerializationFactory.<Integer>getWriter();
+        var reader = DFASerializationFactory.getReader(parser);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, dfa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, dfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(Automata.testEquivalence(readModel.model, dfa, alphabet));
@@ -65,10 +67,10 @@ public class DFASerializationTest {
 
     @Test
     public void testNondeterministicModel() throws IOException {
-        var instance = DFASerializationProvider.getInstance();
+        var reader = DFASerializationFactory.getReader();
 
         try (InputStream is = DFASerializationTest.class.getResourceAsStream("/nondet_dfa.json")) {
-            Assert.assertThrows(IllegalArgumentException.class, () -> instance.readModel(is));
+            Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
 }

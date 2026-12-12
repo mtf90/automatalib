@@ -42,11 +42,12 @@ public class SBASerializationTest {
         var internalAlphabet = Alphabets.closedCharStringRange('a', 'c');
         var sba = buildSBA(internalAlphabet, callAlphabet, "R");
         var alphabet = sba.getInputAlphabet();
-        var instance = SBASerializationProvider.getInstance();
+        var writer = SBASerializationFactory.<String>getWriter();
+        var reader = SBASerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, sba, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, sba, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SBAs.testEquivalence(readModel.model, sba, alphabet));
@@ -59,11 +60,12 @@ public class SBASerializationTest {
         var internalAlphabet = Alphabets.characters('a', 'c');
         var sba = buildSBA(internalAlphabet, callAlphabet, 'R');
         var alphabet = sba.getInputAlphabet();
-        var instance = SBASerializationProvider.getInstance(str -> str.charAt(0));
+        var writer = SBASerializationFactory.<Character>getWriter();
+        var reader = SBASerializationFactory.getReader(str -> str.charAt(0));
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, sba, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, sba, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(SBAs.testEquivalence(readModel.model, sba, alphabet));
@@ -76,15 +78,16 @@ public class SBASerializationTest {
         var internalAlphabet = Alphabets.closedCharStringRange('a', 'c');
         var sba = buildSBA(internalAlphabet, callAlphabet, "R");
         var alphabet = sba.getInputAlphabet();
-        var instance = SBASerializationProvider.getInstance();
+        var writer = SBASerializationFactory.<String>getWriter();
+        var reader = SBASerializationFactory.getReader();
 
         var restrictedAlphabet = new DefaultProceduralInputAlphabet<>(Alphabets.closedCharStringRange('a', 'b'),
                                                                       Alphabets.singleton("F"),
                                                                       "R");
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, sba, restrictedAlphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, sba, restrictedAlphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertNotEquals(readModel.alphabet, alphabet);
             Assert.assertEquals(readModel.alphabet, restrictedAlphabet);

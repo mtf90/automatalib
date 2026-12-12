@@ -34,11 +34,12 @@ public class NFASerializationTest {
     public void testStringSerialization() throws IOException, FormatException {
         var alphabet = Alphabets.closedCharStringRange('a', 'k');
         var nfa = TabakovVardiRandomAutomata.generateNFA(new Random(42), 15, 0.5f, 0.5f, alphabet);
-        var instance = NFASerializationProvider.getInstance();
+        var writer = NFASerializationFactory.<String>getWriter();
+        var reader = NFASerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, nfa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, nfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(Automata.testEquivalence(NFAs.determinize(readModel.model, alphabet),
@@ -52,11 +53,12 @@ public class NFASerializationTest {
         var alphabet = Alphabets.integers(0, 10);
         var nfa = TabakovVardiRandomAutomata.generateNFA(new Random(42), 15, 0.5f, 0.5f, alphabet);
         var parser = new CountingIntegerParser();
-        var instance = NFASerializationProvider.getInstance(parser);
+        var writer = NFASerializationFactory.<Integer>getWriter();
+        var reader = NFASerializationFactory.getReader(parser);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, nfa, alphabet);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, nfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, alphabet);
             Assert.assertTrue(Automata.testEquivalence(NFAs.determinize(readModel.model, alphabet),

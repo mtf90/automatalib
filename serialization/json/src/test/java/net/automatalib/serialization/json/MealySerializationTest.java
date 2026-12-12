@@ -36,11 +36,12 @@ public class MealySerializationTest {
         var inputs = Alphabets.closedCharStringRange('a', 'k');
         var outputs = Alphabets.closedCharStringRange('A', 'K');
         var mealy = RandomAutomata.randomMealy(new Random(42), 15, inputs, outputs);
-        var instance = MealySerializationProvider.getInstance();
+        var writer = MealySerializationFactory.<String, String>getWriter();
+        var reader = MealySerializationFactory.getReader();
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, mealy, inputs);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, mealy, inputs);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, inputs);
             Assert.assertTrue(Automata.testEquivalence(readModel.model, mealy, inputs));
@@ -54,11 +55,12 @@ public class MealySerializationTest {
         var mealy = RandomAutomata.randomMealy(new Random(42), 15, inputs, outputs);
         var inputParser = new CountingIntegerParser();
         var outputParser = new CountingCharacterParser();
-        var instance = MealySerializationProvider.getInstance(inputParser, outputParser);
+        var writer = MealySerializationFactory.<Integer, Character>getWriter();
+        var reader = MealySerializationFactory.getReader(inputParser, outputParser);
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            instance.writeModel(baos, mealy, inputs);
-            var readModel = instance.readModel(baos.toByteArray());
+            writer.writeModel(baos, mealy, inputs);
+            var readModel = reader.readModel(baos.toByteArray());
 
             Assert.assertEquals(readModel.alphabet, inputs);
             Assert.assertTrue(Automata.testEquivalence(readModel.model, mealy, inputs));
@@ -70,10 +72,10 @@ public class MealySerializationTest {
 
     @Test
     public void testNondeterministicModel() throws IOException {
-        var instance = MealySerializationProvider.getInstance();
+        var reader = MealySerializationFactory.getReader();
 
         try (InputStream is = MealySerializationTest.class.getResourceAsStream("/nondet_mealy.json")) {
-            Assert.assertThrows(IllegalArgumentException.class, () -> instance.readModel(is));
+            Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
 }
