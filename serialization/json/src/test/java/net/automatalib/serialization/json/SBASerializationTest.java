@@ -15,10 +15,13 @@
  */
 package net.automatalib.serialization.json;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Random;
 
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.ProceduralInputAlphabet;
@@ -29,8 +32,11 @@ import net.automatalib.automaton.fsa.impl.CompactDFA;
 import net.automatalib.automaton.fsa.impl.FastDFA;
 import net.automatalib.automaton.fsa.impl.FastDFAState;
 import net.automatalib.automaton.procedural.impl.StackSBA;
+import net.automatalib.common.util.io.FailingInputStream;
+import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
 import net.automatalib.util.automaton.procedural.SBAs;
+import net.automatalib.util.automaton.random.RandomAutomata;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -94,6 +100,35 @@ public class SBASerializationTest {
             Assert.assertThrows(IllegalArgumentException.class,
                                 () -> SBAs.testEquivalence(readModel.model, sba, alphabet));
             Assert.assertTrue(SBAs.testEquivalence(readModel.model, sba, restrictedAlphabet));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingFormat() throws IOException {
+        var reader = OneSEVPASerializationFactory.getReader();
+
+        try (InputStream is = SBASerializationTest.class.getResourceAsStream("/dfa.dot")) {
+            Assert.assertThrows(FormatException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingIO() throws IOException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var dfa = RandomAutomata.randomDFA(new Random(42), 15, alphabet);
+        var writer = DFASerializationFactory.<String>getWriter();
+        var reader = DFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            Assert.assertThrows(IOException.class,
+                                () -> writer.writeModel(new FailingOutputStream(os, 10), dfa, alphabet));
+        }
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            writer.writeModel(os, dfa, alphabet);
+            try (ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+                Assert.assertThrows(IOException.class, () -> reader.readModel(new FailingInputStream(is, 10)));
+            }
         }
     }
 

@@ -63,15 +63,15 @@ public final class NFASerializationFactory {
         return new Deserializer<>(inputParser, creator);
     }
 
-    private static final class Serializer<I> implements InputModelSerializer<I, NFA<?, I>> {
+    private static final class Serializer<I> extends AbstractSerializer<I, NFA<?, I>> {
 
         @Override
-        public void writeModel(OutputStream os, NFA<?, I> model, Alphabet<I> alphabet) {
+        protected void toJson(OutputStream os, NFA<?, I> model, Alphabet<I> alphabet) {
             TRANSFORMER.toJson(NFASpecification.fromNFA(model, alphabet), os);
         }
     }
 
-    private static final class Deserializer<I> implements InputModelDeserializer<I, NFA<?, I>> {
+    private static final class Deserializer<I> extends AbstractDeserializer<I, NFA<?, I>> {
 
         private final Function<String, I> inputParser;
         private final AutomatonCreator<? extends MutableNFA<?, I>, I> creator;
@@ -82,7 +82,7 @@ public final class NFASerializationFactory {
         }
 
         @Override
-        public InputModelData<I, NFA<?, I>> readModel(InputStream is) {
+        protected InputModelData<I, NFA<?, I>> fromJson(InputStream is) {
             return TRANSFORMER.fromJson(is).toNFA(inputParser, creator);
         }
     }

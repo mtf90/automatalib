@@ -15,12 +15,15 @@
  */
 package net.automatalib.serialization.json;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
+import net.automatalib.common.util.io.FailingInputStream;
+import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.util.CountingCharacterParser;
 import net.automatalib.serialization.json.util.CountingIntegerParser;
@@ -76,6 +79,36 @@ public class MealySerializationTest {
 
         try (InputStream is = MealySerializationTest.class.getResourceAsStream("/nondet_mealy.json")) {
             Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingFormat() throws IOException {
+        var reader = MealySerializationFactory.getReader();
+
+        try (InputStream is = MealySerializationTest.class.getResourceAsStream("/dfa.dot")) {
+            Assert.assertThrows(FormatException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingIO() throws IOException {
+        var inputs = Alphabets.closedCharStringRange('a', 'k');
+        var outputs = Alphabets.closedCharStringRange('A', 'K');
+        var mealy = RandomAutomata.randomMealy(new Random(42), 15, inputs, outputs);
+        var writer = MealySerializationFactory.<String, String>getWriter();
+        var reader = MealySerializationFactory.getReader();
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            Assert.assertThrows(IOException.class,
+                                () -> writer.writeModel(new FailingOutputStream(os, 10), mealy, inputs));
+        }
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            writer.writeModel(os, mealy, inputs);
+            try (ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+                Assert.assertThrows(IOException.class, () -> reader.readModel(new FailingInputStream(is, 10)));
+            }
         }
     }
 }

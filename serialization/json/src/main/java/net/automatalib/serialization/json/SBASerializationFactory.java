@@ -63,15 +63,15 @@ public final class SBASerializationFactory {
         return new Deserializer<>(inputParser, procCreator);
     }
 
-    private static final class Serializer<I> implements InputModelSerializer<I, SBA<?, I>> {
+    private static final class Serializer<I> extends AbstractSerializer<I, SBA<?, I>> {
 
         @Override
-        public void writeModel(OutputStream os, SBA<?, I> model, Alphabet<I> alphabet) {
+        protected void toJson(OutputStream os, SBA<?, I> model, Alphabet<I> alphabet) {
             TRANSFORMER.toJson(SBASpecification.fromSBA(model, alphabet), os);
         }
     }
 
-    private static final class Deserializer<I> implements InputModelDeserializer<I, SBA<?, I>> {
+    private static final class Deserializer<I> extends AbstractDeserializer<I, SBA<?, I>> {
 
         private final Function<String, I> inputParser;
         private final AutomatonCreator<? extends MutableDFA<?, I>, I> creator;
@@ -82,7 +82,7 @@ public final class SBASerializationFactory {
         }
 
         @Override
-        public InputModelData<I, SBA<?, I>> readModel(InputStream is) {
+        protected InputModelData<I, SBA<?, I>> fromJson(InputStream is) {
             return TRANSFORMER.fromJson(is).toSBA(inputParser, creator);
         }
     }

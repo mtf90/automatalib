@@ -15,6 +15,7 @@
  */
 package net.automatalib.serialization.json;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,6 +23,8 @@ import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.alphabet.impl.DefaultVPAlphabet;
+import net.automatalib.common.util.io.FailingInputStream;
+import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.util.CountingIntegerParser;
 import net.automatalib.util.automaton.random.RandomAutomata;
@@ -78,7 +81,7 @@ public class OneSEVPASerializationTest {
     public void testNondeterministicModelInternal() throws IOException {
         var reader = OneSEVPASerializationFactory.getReader();
 
-        try (InputStream is = OneSEVPASerializationFactory.class.getResourceAsStream("/nondet_onesevpa_internal.json")) {
+        try (InputStream is = OneSEVPASerializationTest.class.getResourceAsStream("/nondet_onesevpa_internal.json")) {
             Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
@@ -87,7 +90,7 @@ public class OneSEVPASerializationTest {
     public void testNondeterministicModelReturn() throws IOException {
         var reader = OneSEVPASerializationFactory.getReader();
 
-        try (InputStream is = OneSEVPASerializationFactory.class.getResourceAsStream("/nondet_onesevpa_return.json")) {
+        try (InputStream is = OneSEVPASerializationTest.class.getResourceAsStream("/nondet_onesevpa_return.json")) {
             Assert.assertThrows(IllegalArgumentException.class, () -> reader.readModel(is));
         }
     }
@@ -115,6 +118,39 @@ public class OneSEVPASerializationTest {
             Assert.assertThrows(IllegalArgumentException.class,
                                 () -> OneSEVPAs.testEquivalence(readModel.model, vpa, alphabet));
             Assert.assertTrue(OneSEVPAs.testEquivalence(readModel.model, vpa, restrictedAlphabet));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingFormat() throws IOException {
+        var reader = OneSEVPASerializationFactory.getReader();
+
+        try (InputStream is = OneSEVPASerializationTest.class.getResourceAsStream("/dfa.dot")) {
+            Assert.assertThrows(FormatException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingIO() throws IOException {
+        var internalAlphabet = Alphabets.closedCharStringRange('a', 'b');
+        var callAlphabet = Alphabets.closedCharStringRange('A', 'B');
+        var returnAlphabet = Alphabets.closedCharStringRange('X', 'Y');
+        var alphabet = new DefaultVPAlphabet<>(internalAlphabet, callAlphabet, returnAlphabet);
+
+        var vpa = RandomAutomata.randomOneSEVPA(new Random(42), 15, alphabet, 0.5, 0.5, false);
+        var writer = OneSEVPASerializationFactory.<String>getWriter();
+        var reader = OneSEVPASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            Assert.assertThrows(IOException.class,
+                                () -> writer.writeModel(new FailingOutputStream(os, 10), vpa, alphabet));
+        }
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            writer.writeModel(os, vpa, alphabet);
+            try (ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+                Assert.assertThrows(IOException.class, () -> reader.readModel(new FailingInputStream(is, 10)));
+            }
         }
     }
 }

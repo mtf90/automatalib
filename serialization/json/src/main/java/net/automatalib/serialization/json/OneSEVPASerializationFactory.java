@@ -63,15 +63,15 @@ public final class OneSEVPASerializationFactory {
         return new Deserializer<>(inputParser, creator);
     }
 
-    private static final class Serializer<I> implements InputModelSerializer<I, OneSEVPA<?, I>> {
+    private static final class Serializer<I> extends AbstractSerializer<I, OneSEVPA<?, I>> {
 
         @Override
-        public void writeModel(OutputStream os, OneSEVPA<?, I> model, Alphabet<I> alphabet) {
+        protected void toJson(OutputStream os, OneSEVPA<?, I> model, Alphabet<I> alphabet) {
             TRANSFORMER.toJson(OneSEVPASpecification.fromOneSEVPA(model, alphabet), os);
         }
     }
 
-    private static final class Deserializer<I> implements InputModelDeserializer<I, OneSEVPA<?, I>> {
+    private static final class Deserializer<I> extends AbstractDeserializer<I, OneSEVPA<?, I>> {
 
         private final Function<String, I> inputParser;
         private final AutomatonCreator<? extends MutableOneSEVPA<?, I>, I> creator;
@@ -83,7 +83,7 @@ public final class OneSEVPASerializationFactory {
         }
 
         @Override
-        public InputModelData<I, OneSEVPA<?, I>> readModel(InputStream is) {
+        protected InputModelData<I, OneSEVPA<?, I>> fromJson(InputStream is) {
             return TRANSFORMER.fromJson(is).toOneSEVPA(inputParser, creator);
         }
     }

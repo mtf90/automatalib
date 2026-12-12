@@ -15,11 +15,15 @@
  */
 package net.automatalib.serialization.json;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
+import net.automatalib.common.util.io.FailingInputStream;
+import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
 import net.automatalib.serialization.json.util.CountingIntegerParser;
 import net.automatalib.util.automaton.Automata;
@@ -67,5 +71,34 @@ public class NFASerializationTest {
         }
 
         Assert.assertEquals(parser.getInvocations(), alphabet.size());
+    }
+
+    @Test
+    public void testErrorHandlingFormat() throws IOException {
+        var reader = NFASerializationFactory.getReader();
+
+        try (InputStream is = NFASerializationTest.class.getResourceAsStream("/dfa.dot")) {
+            Assert.assertThrows(FormatException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingIO() throws IOException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var nfa = TabakovVardiRandomAutomata.generateNFA(new Random(42), 15, 0.5f, 0.5f, alphabet);
+        var writer = NFASerializationFactory.<String>getWriter();
+        var reader = NFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            Assert.assertThrows(IOException.class,
+                                () -> writer.writeModel(new FailingOutputStream(os, 10), nfa, alphabet));
+        }
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            writer.writeModel(os, nfa, alphabet);
+            try (ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+                Assert.assertThrows(IOException.class, () -> reader.readModel(new FailingInputStream(is, 10)));
+            }
+        }
     }
 }

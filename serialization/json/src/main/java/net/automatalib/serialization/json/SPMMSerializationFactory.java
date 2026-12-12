@@ -66,15 +66,15 @@ public final class SPMMSerializationFactory {
         return new Deserializer<>(inputParser, outputParser, creator);
     }
 
-    private static final class Serializer<I, O> implements InputModelSerializer<I, SPMM<?, I, ?, O>> {
+    private static final class Serializer<I, O> extends AbstractSerializer<I, SPMM<?, I, ?, O>> {
 
         @Override
-        public void writeModel(OutputStream os, SPMM<?, I, ?, O> model, Alphabet<I> alphabet) {
+        protected void toJson(OutputStream os, SPMM<?, I, ?, O> model, Alphabet<I> alphabet) {
             TRANSFORMER.toJson(SPMMSpecification.fromSPMM(model, alphabet), os);
         }
     }
 
-    private static final class Deserializer<I, O> implements InputModelDeserializer<I, SPMM<?, I, ?, O>> {
+    private static final class Deserializer<I, O> extends AbstractDeserializer<I, SPMM<?, I, ?, O>> {
 
         private final Function<String, I> inputParser;
         private final Function<String, O> outputParser;
@@ -89,7 +89,7 @@ public final class SPMMSerializationFactory {
         }
 
         @Override
-        public InputModelData<I, SPMM<?, I, ?, O>> readModel(InputStream is) {
+        protected InputModelData<I, SPMM<?, I, ?, O>> fromJson(InputStream is) {
             return TRANSFORMER.fromJson(is).toSPMM(inputParser, outputParser, creator);
         }
     }

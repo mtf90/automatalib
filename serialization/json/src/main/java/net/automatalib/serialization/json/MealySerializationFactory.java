@@ -66,15 +66,15 @@ public final class MealySerializationFactory {
         return new Deserializer<>(inputParser, outputParser, creator);
     }
 
-    private static final class Serializer<I, O> implements InputModelSerializer<I, MealyMachine<?, I, ?, O>> {
+    private static final class Serializer<I, O> extends AbstractSerializer<I, MealyMachine<?, I, ?, O>> {
 
         @Override
-        public void writeModel(OutputStream os, MealyMachine<?, I, ?, O> model, Alphabet<I> alphabet) {
+        protected void toJson(OutputStream os, MealyMachine<?, I, ?, O> model, Alphabet<I> alphabet) {
             TRANSFORMER.toJson(MealySpecification.fromMealy(model, alphabet), os);
         }
     }
 
-    private static final class Deserializer<I, O> implements InputModelDeserializer<I, MealyMachine<?, I, ?, O>> {
+    private static final class Deserializer<I, O> extends AbstractDeserializer<I, MealyMachine<?, I, ?, O>> {
 
         private final Function<String, I> inputParser;
         private final Function<String, O> outputParser;
@@ -89,7 +89,7 @@ public final class MealySerializationFactory {
         }
 
         @Override
-        public InputModelData<I, MealyMachine<?, I, ?, O>> readModel(InputStream is) {
+        protected InputModelData<I, MealyMachine<?, I, ?, O>> fromJson(InputStream is) {
             return TRANSFORMER.fromJson(is).toMealy(inputParser, outputParser, creator);
         }
     }

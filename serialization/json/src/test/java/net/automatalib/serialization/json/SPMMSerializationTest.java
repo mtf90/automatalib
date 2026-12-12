@@ -15,8 +15,10 @@
  */
 package net.automatalib.serialization.json;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -29,6 +31,8 @@ import net.automatalib.automaton.transducer.MealyMachine;
 import net.automatalib.automaton.transducer.impl.CompactMealy;
 import net.automatalib.automaton.transducer.impl.FastMealy;
 import net.automatalib.automaton.transducer.impl.FastMealyState;
+import net.automatalib.common.util.io.FailingInputStream;
+import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
 import net.automatalib.util.automaton.procedural.SPMMs;
 import org.testng.Assert;
@@ -97,6 +101,38 @@ public class SPMMSerializationTest {
             Assert.assertThrows(IllegalArgumentException.class,
                                 () -> SPMMs.testEquivalence(readModel.model, spmm, alphabet));
             Assert.assertTrue(SPMMs.testEquivalence(readModel.model, spmm, restrictedAlphabet));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingFormat() throws IOException {
+        var reader = SPMMSerializationFactory.getReader();
+
+        try (InputStream is = SPMMSerializationTest.class.getResourceAsStream("/dfa.dot")) {
+            Assert.assertThrows(FormatException.class, () -> reader.readModel(is));
+        }
+    }
+
+    @Test
+    public void testErrorHandlingIO() throws IOException {
+        var callAlphabet = Alphabets.closedCharStringRange('F', 'G');
+        var internalAlphabet = Alphabets.closedCharStringRange('a', 'c');
+        var outputAlphabet = Alphabets.closedCharStringRange('x', 'z');
+        var spmm = buildSPMM(internalAlphabet, callAlphabet, "R", outputAlphabet, "+", "-");
+        var alphabet = spmm.getInputAlphabet();
+        var writer = SPMMSerializationFactory.<String, String>getWriter();
+        var reader = SPMMSerializationFactory.getReader();
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            Assert.assertThrows(IOException.class,
+                                () -> writer.writeModel(new FailingOutputStream(os, 10), spmm, alphabet));
+        }
+
+        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+            writer.writeModel(os, spmm, alphabet);
+            try (ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+                Assert.assertThrows(IOException.class, () -> reader.readModel(new FailingInputStream(is, 10)));
+            }
         }
     }
 
