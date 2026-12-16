@@ -51,11 +51,43 @@ public record DFAStructure(@Nullable String initial, Set<String> accepting, List
     }
 
     private <S, I> void toDFAInternal(MutableDFA<S, I> output, Function<String, I> inputMapping) {
-        final Map<String, S> mapping = adjacencyToAutomaton(output, transitions, accepting, inputMapping);
+        final Map<String, S> mapping = new HashMap<>();
 
-        final S iId = mapping.get(initial);
-        if (iId != null) {
-            output.setInitialState(iId);
+        if (initial != null) {
+            mapping.put(initial, output.addInitialState(accepting.contains(initial)));
+        }
+
+        final Map<String, Map<String, String>> adjacencyMap = new LinkedHashMap<>();
+
+        for (InputTransition t : transitions) {
+            final String old = adjacencyMap.computeIfAbsent(t.src(), k -> new LinkedHashMap<>()).put(t.in(), t.tgt());
+            if (old != null) {
+                throw new IllegalArgumentException("DFA is not deterministic");
+            }
+        }
+
+        for (Entry<String, Map<String, String>> e : adjacencyMap.entrySet()) {
+            final String source = e.getKey();
+            for (Entry<String, String> t : e.getValue().entrySet()) {
+                final String label = t.getKey();
+                final String target = t.getValue();
+
+                S sId = mapping.get(source);
+
+                if (sId == null) {
+                    sId = output.addState(accepting.contains(source));
+                    mapping.put(source, sId);
+                }
+
+                S tId = mapping.get(target);
+
+                if (tId == null) {
+                    tId = output.addState(accepting.contains(target));
+                    mapping.put(target, tId);
+                }
+
+                output.addTransition(sId, inputMapping.apply(label), tId);
+            }
         }
     }
 
@@ -74,46 +106,4 @@ public record DFAStructure(@Nullable String initial, Set<String> accepting, List
         return new DFAStructure(initId, acceptingStates, transitions);
     }
 
-    private static <S, I> Map<String, S> adjacencyToAutomaton(MutableDFA<S, I> output,
-                                                              List<InputTransition> transitions,
-                                                              Set<String> acceptingStates,
-                                                              Function<String, I> inputMapper) {
-
-        final Map<String, Map<String, String>> adjacencyMap = new LinkedHashMap<>();
-
-        for (InputTransition t : transitions) {
-            final String old = adjacencyMap.computeIfAbsent(t.src(), k -> new LinkedHashMap<>()).put(t.in(), t.tgt());
-            if (old != null) {
-                throw new IllegalArgumentException("DFA is not deterministic");
-            }
-        }
-
-        final Map<String, S> mapping = new HashMap<>();
-
-        for (Entry<String, Map<String, String>> e : adjacencyMap.entrySet()) {
-            final String source = e.getKey();
-            for (Entry<String, String> t : e.getValue().entrySet()) {
-                final String label = t.getKey();
-                final String target = t.getValue();
-
-                S sId = mapping.get(source);
-
-                if (sId == null) {
-                    sId = output.addState(acceptingStates.contains(source));
-                    mapping.put(source, sId);
-                }
-
-                S tId = mapping.get(target);
-
-                if (tId == null) {
-                    tId = output.addState(acceptingStates.contains(target));
-                    mapping.put(target, tId);
-                }
-
-                output.addTransition(sId, inputMapper.apply(label), tId);
-            }
-        }
-
-        return mapping;
-    }
 }

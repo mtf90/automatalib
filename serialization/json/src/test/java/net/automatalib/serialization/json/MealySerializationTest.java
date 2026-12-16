@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
+import net.automatalib.automaton.transducer.impl.CompactMealy;
 import net.automatalib.common.util.io.FailingInputStream;
 import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
@@ -71,6 +72,45 @@ public class MealySerializationTest {
 
         Assert.assertEquals(inputParser.getInvocations(), inputs.size());
         Assert.assertEquals(outputParser.getInvocations(), outputs.size());
+    }
+
+    @Test
+    public void testOnlyInitialState() throws IOException, FormatException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var mealy = new CompactMealy<String, String>(alphabet);
+        mealy.addInitialState();
+        var writer = MealySerializationFactory.<String, String>getWriter();
+        var reader = MealySerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, mealy, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readMealy = readModel.model;
+
+            Assert.assertEquals(readModel.alphabet, alphabet);
+            Assert.assertNotNull(readMealy.getInitialState());
+            Assert.assertTrue(Automata.testEquivalence(readMealy, mealy, alphabet));
+        }
+    }
+
+    @Test
+    public void testNoInitialState() throws IOException, FormatException {
+        var inputs = Alphabets.closedCharStringRange('a', 'k');
+        var outputs = Alphabets.closedCharStringRange('A', 'K');
+        var mealy = RandomAutomata.randomMealy(new Random(42), 15, inputs, outputs);
+        mealy.setInitial(mealy.getInitialState(), false);
+        var writer = MealySerializationFactory.<String, String>getWriter();
+        var reader = MealySerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, mealy, inputs);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readMealy = readModel.model;
+
+            Assert.assertEquals(readModel.alphabet, inputs);
+            Assert.assertNull(readMealy.getInitialState());
+            Assert.assertTrue(Automata.testEquivalence(readMealy, new CompactMealy<>(inputs), inputs));
+        }
     }
 
     @Test

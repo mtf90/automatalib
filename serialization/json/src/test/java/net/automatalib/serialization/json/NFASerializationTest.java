@@ -22,6 +22,8 @@ import java.io.InputStream;
 import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
+import net.automatalib.automaton.fsa.impl.CompactDFA;
+import net.automatalib.automaton.fsa.impl.CompactNFA;
 import net.automatalib.common.util.io.FailingInputStream;
 import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
@@ -71,6 +73,52 @@ public class NFASerializationTest {
         }
 
         Assert.assertEquals(parser.getInvocations(), alphabet.size());
+    }
+
+    @Test
+    public void testOnlyInitialStates() throws IOException, FormatException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var nfa = new CompactNFA<>(alphabet);
+        nfa.addInitialState(true);
+        nfa.addInitialState(false);
+        var writer = NFASerializationFactory.<String>getWriter();
+        var reader = NFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, nfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readNFA = readModel.model;
+
+            Assert.assertEquals(readModel.alphabet, alphabet);
+            Assert.assertEquals(readNFA.getInitialStates().size(), 2);
+            Assert.assertTrue(Automata.testEquivalence(NFAs.determinize(readNFA, alphabet),
+                                                       NFAs.determinize(nfa, alphabet),
+                                                       alphabet));
+        }
+    }
+
+    @Test
+    public void testNoInitialStates() throws IOException, FormatException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var nfa = TabakovVardiRandomAutomata.generateNFA(new Random(42), 15, 0.5f, 0.5f, alphabet);
+        nfa.getInitialStates().forEach(s -> nfa.setInitial(s, false));
+        var writer = NFASerializationFactory.<String>getWriter();
+        var reader = NFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, nfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readNFA = readModel.model;
+
+            // the powerset view of an empty NFA is a single state (representing {}) with self-loops
+            var expectedDFA = new CompactDFA<>(alphabet);
+            var init = expectedDFA.addInitialState(false);
+            alphabet.forEach(i -> expectedDFA.setTransition(init, i, init));
+
+            Assert.assertEquals(readModel.alphabet, alphabet);
+            Assert.assertTrue(readNFA.getInitialStates().isEmpty());
+            Assert.assertTrue(Automata.testEquivalence(NFAs.determinize(readNFA, alphabet), expectedDFA, alphabet));
+        }
     }
 
     @Test

@@ -54,12 +54,40 @@ public record NFAStructure(Set<String> initials, Set<String> accepting, List<Inp
     }
 
     private <S, I> void toNFAInternal(MutableNFA<S, I> output, Function<String, I> inputMapping) {
-        final Map<String, S> mapping = adjacencyToAutomaton(output, transitions, accepting, inputMapping);
+        final Map<String, S> mapping = new HashMap<>();
 
         for (String init : initials) {
-            final S s = mapping.get(init);
-            if (s != null) {
-                output.setInitial(s, true);
+            mapping.put(init, output.addInitialState(accepting.contains(init)));
+        }
+
+        final Map<String, Map<String, Set<String>>> adjacencyMap = new LinkedHashMap<>();
+        for (InputTransition t : transitions) {
+            adjacencyMap.computeIfAbsent(t.src(), k -> new LinkedHashMap<>())
+                        .computeIfAbsent(t.in(), k -> new LinkedHashSet<>())
+                        .add(t.tgt());
+        }
+
+        for (Entry<String, Map<String, Set<String>>> e : adjacencyMap.entrySet()) {
+            final String source = e.getKey();
+            for (Entry<String, Set<String>> t : e.getValue().entrySet()) {
+                final String label = t.getKey();
+                for (String target : t.getValue()) {
+                    S sId = mapping.get(source);
+
+                    if (sId == null) {
+                        sId = output.addState(accepting.contains(source));
+                        mapping.put(source, sId);
+                    }
+
+                    S tId = mapping.get(target);
+
+                    if (tId == null) {
+                        tId = output.addState(accepting.contains(target));
+                        mapping.put(target, tId);
+                    }
+
+                    output.addTransition(sId, inputMapping.apply(label), tId);
+                }
             }
         }
     }
@@ -83,47 +111,6 @@ public record NFAStructure(Set<String> initials, Set<String> accepting, List<Inp
         }
 
         return new NFAStructure(inits, acceptingStates, transitions);
-    }
-
-    private static <S, I> Map<String, S> adjacencyToAutomaton(MutableNFA<S, I> output,
-                                                              List<InputTransition> transitions,
-                                                              Set<String> acceptingStates,
-                                                              Function<String, I> inputMapping) {
-
-        final Map<String, Map<String, Set<String>>> adjacencyMap = new LinkedHashMap<>();
-        for (InputTransition t : transitions) {
-            adjacencyMap.computeIfAbsent(t.src(), k -> new LinkedHashMap<>())
-                        .computeIfAbsent(t.in(), k -> new LinkedHashSet<>())
-                        .add(t.tgt());
-        }
-
-        final Map<String, S> mapping = new HashMap<>();
-
-        for (Entry<String, Map<String, Set<String>>> e : adjacencyMap.entrySet()) {
-            final String source = e.getKey();
-            for (Entry<String, Set<String>> t : e.getValue().entrySet()) {
-                final String label = t.getKey();
-                for (String target : t.getValue()) {
-                    S sId = mapping.get(source);
-
-                    if (sId == null) {
-                        sId = output.addState(acceptingStates.contains(source));
-                        mapping.put(source, sId);
-                    }
-
-                    S tId = mapping.get(target);
-
-                    if (tId == null) {
-                        tId = output.addState(acceptingStates.contains(target));
-                        mapping.put(target, tId);
-                    }
-
-                    output.addTransition(sId, inputMapping.apply(label), tId);
-                }
-            }
-        }
-
-        return mapping;
     }
 
     public static <S, I> void automatonToAdjacency(FiniteStateAcceptor<S, I> fsa,

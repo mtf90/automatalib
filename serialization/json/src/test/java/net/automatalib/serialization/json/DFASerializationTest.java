@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.util.Random;
 
 import net.automatalib.alphabet.impl.Alphabets;
+import net.automatalib.automaton.fsa.impl.CompactDFA;
 import net.automatalib.common.util.io.FailingInputStream;
 import net.automatalib.common.util.io.FailingOutputStream;
 import net.automatalib.exception.FormatException;
@@ -66,6 +67,44 @@ public class DFASerializationTest {
         }
 
         Assert.assertEquals(parser.getInvocations(), alphabet.size());
+    }
+
+    @Test
+    public void testOnlyInitialState() throws IOException, FormatException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var dfa = new CompactDFA<>(alphabet);
+        dfa.addInitialState(true);
+        var writer = DFASerializationFactory.<String>getWriter();
+        var reader = DFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, dfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readDFA = readModel.model;
+
+            Assert.assertEquals(readModel.alphabet, alphabet);
+            Assert.assertNotNull(readDFA.getInitialState());
+            Assert.assertTrue(Automata.testEquivalence(readDFA, dfa, alphabet));
+        }
+    }
+
+    @Test
+    public void testNoInitialState() throws IOException, FormatException {
+        var alphabet = Alphabets.closedCharStringRange('a', 'k');
+        var dfa = RandomAutomata.randomDFA(new Random(42), 15, alphabet);
+        dfa.setInitial(dfa.getInitialState(), false);
+        var writer = DFASerializationFactory.<String>getWriter();
+        var reader = DFASerializationFactory.getReader();
+
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            writer.writeModel(baos, dfa, alphabet);
+            var readModel = reader.readModel(baos.toByteArray());
+            var readDFA = readModel.model;
+
+            Assert.assertEquals(readModel.alphabet, alphabet);
+            Assert.assertNull(readDFA.getInitialState());
+            Assert.assertTrue(Automata.testEquivalence(readDFA, new CompactDFA<>(alphabet), alphabet));
+        }
     }
 
     @Test
