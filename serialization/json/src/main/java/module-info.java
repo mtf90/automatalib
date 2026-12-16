@@ -17,6 +17,7 @@
 import io.avaje.jsonb.spi.JsonbExtension;
 import net.automatalib.serialization.json.model.Specification;
 import net.automatalib.serialization.json.model.jsonb.GeneratedJsonComponent;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * This module contains (de-) serializers for the JSON format. JSON schema definitions for various formalisms can be
@@ -31,6 +32,7 @@ import net.automatalib.serialization.json.model.jsonb.GeneratedJsonComponent;
  * &lt;/dependency&gt;
  * </pre>
  */
+@NullMarked
 open module net.automatalib.serialization.json {
 
     requires net.automatalib.api;
@@ -39,6 +41,7 @@ open module net.automatalib.serialization.json {
     requires io.avaje.jsonb;
 
     requires static org.checkerframework.checker.qual;
+    requires static org.jspecify;
 
     exports net.automatalib.serialization.json;
     exports net.automatalib.serialization.json.model;
