@@ -20,6 +20,7 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.automaton.concept.StateIDs;
@@ -29,8 +30,8 @@ import net.automatalib.serialization.InputModelSerializer;
 
 /**
  * Writer for serializing {@link NFA}s into the <a
- * href="https://github.com/VeriFIT/mata/blob/devel/AUTOMATAFORMAT.md">NFA-explicit</a> format. States and inputs are
- * typically represented by their respective index.
+ * href="https://github.com/VeriFIT/mata/blob/devel/AUTOMATAFORMAT.md">NFA-explicit</a> format. States are typically
+ * represented by their index whereas inputs a rendered according to their {@link Object#toString()} method.
  *
  * @param <I>
  *         input symbol type
@@ -65,10 +66,10 @@ public class MataNFAWriter<I> implements InputModelSerializer<I, NFA<?, I>> {
 
         w.write("@NFA-explicit");
         w.write(System.lineSeparator());
-        w.write("%Alphabet");
-        for (int i = 0; i < alphabet.size(); i++) {
+        w.write("%Alphabet-enum");
+        for (I i : alphabet) {
             w.write(' ');
-            w.write(Integer.toString(i));
+            w.write(Objects.toString(i));
         }
         w.write(System.lineSeparator());
 
@@ -104,12 +105,12 @@ public class MataNFAWriter<I> implements InputModelSerializer<I, NFA<?, I>> {
         w.write(System.lineSeparator());
 
         for (S s : model) {
-            for (int i = 0; i < alphabet.size(); i++) {
-                for (S t : model.getSuccessors(s, alphabet.getSymbol(i))) {
+            for (I i : alphabet) {
+                for (S t : model.getSuccessors(s, i)) {
                     w.write('q');
                     w.write(Integer.toString(stateIDs.getStateId(s)));
                     w.write(' ');
-                    w.write(Integer.toString(i));
+                    w.write(Objects.toString(i));
                     w.write(' ');
                     w.write('q');
                     w.write(Integer.toString(stateIDs.getStateId(t)));
