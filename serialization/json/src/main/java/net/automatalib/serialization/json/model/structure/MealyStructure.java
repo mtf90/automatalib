@@ -32,6 +32,7 @@ import net.automatalib.automaton.transducer.MutableMealyMachine;
 import net.automatalib.common.util.Pair;
 import net.automatalib.serialization.json.model.transition.InputOutputTransition;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -43,7 +44,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         the list of transitions
  */
 @Json
-public record MealyStructure(@Nullable String initial, List<InputOutputTransition> transitions) {
+public record MealyStructure(@Nullable String initial, @NonNull List<InputOutputTransition> transitions) {
 
     public <I, O> void toMealy(MutableMealyMachine<?, I, ?, O> output,
                                Function<String, I> inputMapping,

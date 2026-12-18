@@ -30,6 +30,7 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import net.automatalib.serialization.json.model.structure.DFAStructure;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A specification for {@link DFA}s.
@@ -40,7 +41,8 @@ import net.automatalib.serialization.json.util.Util;
  *         the structure of the DFA
  */
 @Json
-public record DFASpecification(RegularInputs inputs, DFAStructure structure) implements Specification {
+public record DFASpecification(@NonNull RegularInputs inputs, @NonNull DFAStructure structure)
+        implements Specification {
 
     public InputModelData<String, DFA<?, String>> toDFA() {
         return toDFA(Function.identity());

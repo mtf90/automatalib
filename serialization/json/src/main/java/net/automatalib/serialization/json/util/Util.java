@@ -48,7 +48,7 @@ public final class Util {
         // prevent instantiation
     }
 
-    public static @Nullable <S, M extends SimpleAutomaton<S, ?> & InitialState<S>> String getInitialId(M model) {
+    public static <S, M extends SimpleAutomaton<S, ?> & InitialState<S>> @Nullable String getInitialId(M model) {
         final S init = model.getInitialState();
 
         if (init == null) {

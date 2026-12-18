@@ -31,6 +31,7 @@ import net.automatalib.automaton.fsa.DFA;
 import net.automatalib.automaton.fsa.MutableDFA;
 import net.automatalib.serialization.json.model.transition.InputTransition;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -44,7 +45,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         the list of transitions
  */
 @Json
-public record DFAStructure(@Nullable String initial, Set<String> accepting, List<InputTransition> transitions) {
+public record DFAStructure(@Nullable String initial, @NonNull Set<String> accepting,
+                           @NonNull List<InputTransition> transitions) {
 
     public <I> void toDFA(MutableDFA<?, I> output, Function<String, I> inputMapping) {
         toDFAInternal(output, inputMapping);

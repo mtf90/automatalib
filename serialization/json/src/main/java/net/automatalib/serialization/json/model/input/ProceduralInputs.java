@@ -24,6 +24,7 @@ import net.automatalib.alphabet.ProceduralInputAlphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.alphabet.impl.DefaultProceduralInputAlphabet;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A record for describing a {@link ProceduralInputAlphabet}, encompassing internal alphabet symbols, call alphabet
@@ -37,7 +38,8 @@ import net.automatalib.serialization.json.util.Util;
  *         the return symbol
  */
 @Json
-public record ProceduralInputs(List<String> internalSymbols, List<String> callSymbols, String returnSymbol) {
+public record ProceduralInputs(@NonNull List<String> internalSymbols, @NonNull List<String> callSymbols,
+                               @NonNull String returnSymbol) {
 
     public <I> ProceduralInputs(ProceduralInputAlphabet<I> alphabet) {
         this(Util.extractAlphabet(alphabet.getInternalAlphabet()),

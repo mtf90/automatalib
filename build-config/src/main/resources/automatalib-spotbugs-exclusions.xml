@@ -42,6 +42,11 @@ limitations under the License.
                 <Method name="computeValidities"/>
             </And>
             <And>
+                <!-- Unable to detect poly-null behavior -->
+                <Class name="net.automatalib.serialization.json.model.OneSEVPASpecification"/>
+                <Method name="fromOneSEVPAInternal"/>
+            </And>
+            <And>
                 <!-- Fine according to JavaDoc -->
                 <Class name="net.automatalib.common.smartcollection.AbstractLinkedList"/>
                 <Or>

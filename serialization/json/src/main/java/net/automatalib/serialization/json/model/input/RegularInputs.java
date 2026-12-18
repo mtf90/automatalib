@@ -22,6 +22,7 @@ import io.avaje.jsonb.Json;
 import net.automatalib.alphabet.Alphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A record for describing an {@link Alphabet}, encompassing the list of symbols.
@@ -30,7 +31,7 @@ import net.automatalib.serialization.json.util.Util;
  *         the symbols of the alphabet
  */
 @Json
-public record RegularInputs(List<String> symbols) {
+public record RegularInputs(@NonNull List<String> symbols) {
 
     public <I> RegularInputs(Alphabet<I> alphabet) {
         this(Util.extractAlphabet(alphabet));

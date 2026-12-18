@@ -35,6 +35,7 @@ import net.automatalib.automaton.fsa.MutableNFA;
 import net.automatalib.automaton.fsa.NFA;
 import net.automatalib.common.util.HashUtil;
 import net.automatalib.serialization.json.model.transition.InputTransition;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A wrapper object for describing the structure of a {@link NFA}.
@@ -47,7 +48,7 @@ import net.automatalib.serialization.json.model.transition.InputTransition;
  *         the list of transitions
  */
 @Json
-public record NFAStructure(Set<String> initials, Set<String> accepting, List<InputTransition> transitions) {
+public record NFAStructure(@NonNull Set<String> initials, @NonNull Set<String> accepting, @NonNull List<InputTransition> transitions) {
 
     public <I> void toNFA(MutableNFA<?, I> output, Function<String, I> inputMapping) {
         toNFAInternal(output, inputMapping);

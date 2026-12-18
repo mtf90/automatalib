@@ -37,6 +37,7 @@ import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.serialization.json.model.structure.MealyStructure;
 import net.automatalib.serialization.json.util.Util;
 import net.automatalib.word.Word;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -54,8 +55,9 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         a map from procedure identifiers to DFA structures
  */
 @Json
-public record SPMMSpecification(ProceduralInputs inputs, @Nullable String initialCall, String initialOutput,
-                                String errorOutput, Map<String, MealyStructure> procedures) implements Specification {
+public record SPMMSpecification(@NonNull ProceduralInputs inputs, @Nullable String initialCall,
+                                @NonNull String initialOutput, @NonNull String errorOutput,
+                                @NonNull Map<String, MealyStructure> procedures) implements Specification {
 
     public InputModelData<String, SPMM<?, String, ?, String>> toSPMM() {
         return toSPMM(Function.identity(), Function.identity());

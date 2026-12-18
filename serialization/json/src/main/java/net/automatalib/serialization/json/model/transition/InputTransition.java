@@ -16,6 +16,7 @@
 package net.automatalib.serialization.json.model.transition;
 
 import io.avaje.jsonb.Json;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A record for describing an input labeled transition.
@@ -28,4 +29,4 @@ import io.avaje.jsonb.Json;
  *         the target state label
  */
 @Json
-public record InputTransition(String src, String in, String tgt) {}
+public record InputTransition(@NonNull String src, @NonNull String in, @NonNull String tgt) {}

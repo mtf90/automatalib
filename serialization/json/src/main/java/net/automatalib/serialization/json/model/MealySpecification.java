@@ -30,6 +30,7 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.input.RegularInputs;
 import net.automatalib.serialization.json.model.structure.MealyStructure;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A specification for {@link MealyMachine}s.
@@ -40,7 +41,7 @@ import net.automatalib.serialization.json.util.Util;
  *         the structure of the Mealy machine
  */
 @Json
-public record MealySpecification(RegularInputs inputs, MealyStructure structure) implements Specification {
+public record MealySpecification(@NonNull RegularInputs inputs, @NonNull MealyStructure structure) implements Specification {
 
     public InputModelData<String, MealyMachine<?, String, ?, String>> toMealy() {
         return toMealy(Function.identity(), Function.identity());

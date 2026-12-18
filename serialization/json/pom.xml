@@ -69,13 +69,6 @@ limitations under the License.
             <groupId>org.checkerframework</groupId>
             <artifactId>checker-qual</artifactId>
         </dependency>
-        <!-- TODO: workaround for learnlib-benchmarking's json schema -->
-        <dependency>
-            <groupId>org.jspecify</groupId>
-            <artifactId>jspecify</artifactId>
-            <version>1.0.1</version>
-            <scope>provided</scope>
-        </dependency>
 
         <!-- test -->
         <dependency>

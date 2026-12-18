@@ -23,6 +23,7 @@ import net.automatalib.alphabet.VPAlphabet;
 import net.automatalib.alphabet.impl.Alphabets;
 import net.automatalib.alphabet.impl.DefaultVPAlphabet;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A record for describing a {@link VPAlphabet}, encompassing internal alphabet symbols, call alphabet symbols, and
@@ -36,7 +37,8 @@ import net.automatalib.serialization.json.util.Util;
  *         the symbols of the return alphabet
  */
 @Json
-public record VPAInputs(List<String> internalSymbols, List<String> callSymbols, List<String> returnSymbols) {
+public record VPAInputs(@NonNull List<String> internalSymbols, @NonNull List<String> callSymbols,
+                        @NonNull List<String> returnSymbols) {
 
     public <I> VPAInputs(VPAlphabet<I> alphabet) {
         this(Util.extractAlphabet(alphabet.getInternalAlphabet()),

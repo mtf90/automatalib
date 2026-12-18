@@ -58,9 +58,9 @@ import org.checkerframework.checker.nullness.qual.NonNull;
  *         the list of return transitions
  */
 @Json
-public record OneSEVPASpecification(VPAInputs inputs, String initial, Set<String> accepting,
-                                    List<InputTransition> internalTransitions, List<ReturnTransition> returnTransitions)
-        implements Specification {
+public record OneSEVPASpecification(@NonNull VPAInputs inputs, @NonNull String initial, @NonNull Set<String> accepting,
+                                    @NonNull List<InputTransition> internalTransitions,
+                                    @NonNull List<ReturnTransition> returnTransitions) implements Specification {
 
     public InputModelData<String, OneSEVPA<?, String>> toOneSEVPA() {
         return toOneSEVPA(Function.identity());

@@ -37,6 +37,7 @@ import net.automatalib.serialization.InputModelData;
 import net.automatalib.serialization.json.model.input.ProceduralInputs;
 import net.automatalib.serialization.json.model.structure.DFAStructure;
 import net.automatalib.serialization.json.util.Util;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -50,8 +51,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  *         a map from procedure identifiers to DFA structures
  */
 @Json
-public record SPASpecification(ProceduralInputs inputs, @Nullable String initialCall,
-                               Map<String, DFAStructure> procedures) implements Specification {
+public record SPASpecification(@NonNull ProceduralInputs inputs, @Nullable String initialCall,
+                               @NonNull Map<String, DFAStructure> procedures) implements Specification {
 
     public InputModelData<String, SPA<?, String>> toSPA() {
         return toSPA(Function.identity());

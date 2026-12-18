@@ -20,6 +20,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
+import org.checkerframework.checker.nullness.qual.NonNull;
+
 /**
  * A markup interface to denote the root-level specifications for which a JSON schema definition can be obtained.
  */
@@ -45,7 +47,7 @@ public sealed interface Specification permits DFASpecification,
      *         if reading the definition encounters problems
      */
     @SuppressWarnings("nullness") // checked by tests
-    static <T extends Specification> String getSchema(Class<T> clazz) throws IOException {
+    static <T extends Specification> String getSchema(@NonNull Class<T> clazz) throws IOException {
         try (InputStream is = Specification.class.getResourceAsStream(
                 "/schemas/" + clazz.getSimpleName() + ".schema.json")) {
             return new String(Objects.requireNonNull(is).readAllBytes(), StandardCharsets.UTF_8);

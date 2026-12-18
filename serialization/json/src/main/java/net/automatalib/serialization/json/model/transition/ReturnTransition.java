@@ -17,6 +17,7 @@ package net.automatalib.serialization.json.model.transition;
 
 import io.avaje.jsonb.Json;
 import net.automatalib.automaton.vpa.OneSEVPA;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * A record for describing a return transition in a {@link OneSEVPA}.
@@ -33,4 +34,5 @@ import net.automatalib.automaton.vpa.OneSEVPA;
  *         the target state label
  */
 @Json
-public record ReturnTransition(String src, String in, String callLoc, String callSym, String tgt) {}
+public record ReturnTransition(@NonNull String src, @NonNull String in, @NonNull String callLoc,
+                               @NonNull String callSym, @NonNull String tgt) {}
